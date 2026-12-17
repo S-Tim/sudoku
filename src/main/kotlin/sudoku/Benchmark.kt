@@ -1,5 +1,8 @@
 package sudoku
 
+import sudoku.model.Sudoku
+import sudoku.solver.PrioritizeMostConstrainedCellsSolver
+import sudoku.solver.Solver
 import kotlin.time.Duration
 import kotlin.time.measureTimedValue
 

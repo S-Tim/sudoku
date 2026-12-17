@@ -1,4 +1,6 @@
-package sudoku
+package sudoku.model
+
+import sudoku.SudokuParser
 
 class Sudoku(cells: List<List<Int>>) {
     companion object {

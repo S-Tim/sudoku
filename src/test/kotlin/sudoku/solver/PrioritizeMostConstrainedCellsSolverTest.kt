@@ -1,5 +1,7 @@
-package sudoku
+package sudoku.solver
 
+import sudoku.model.Position
+import sudoku.model.Sudoku
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -41,7 +43,8 @@ class PrioritizeMostConstrainedCellsSolverTest {
 
     @Test
     fun `a unique puzzle yields its exact solution and preserves the input`() {
-        val puzzle = Sudoku("""
+        val puzzle = Sudoku(
+            """
             530070000
             600195000
             098000060
@@ -51,7 +54,8 @@ class PrioritizeMostConstrainedCellsSolverTest {
             060000280
             000419005
             000080079
-        """.trimIndent())
+        """.trimIndent()
+        )
         val clues = puzzle.board
 
         assertEquals(Sudoku(SOLVED).board, PrioritizeMostConstrainedCellsSolver.solutions(puzzle).single().board)

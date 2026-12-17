@@ -1,5 +1,6 @@
-package sudoku
+package sudoku.model
 
+import sudoku.solver.SOLVED
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

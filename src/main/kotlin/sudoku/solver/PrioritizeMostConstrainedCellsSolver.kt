@@ -1,4 +1,6 @@
-package sudoku
+package sudoku.solver
+
+import sudoku.model.Sudoku
 
 object PrioritizeMostConstrainedCellsSolver : Solver {
     /** Lazily enumerates solutions for the board */

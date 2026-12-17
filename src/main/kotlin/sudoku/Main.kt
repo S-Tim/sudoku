@@ -1,5 +1,9 @@
 package sudoku
 
+import sudoku.model.Sudoku
+import sudoku.solver.PrioritizeMostConstrainedCellsSolver
+import sudoku.solver.Solver
+
 fun generateMinimalSudoku(solver: Solver = PrioritizeMostConstrainedCellsSolver): Sudoku {
     val board = solver.solutions(Sudoku()).first()
     val randomPositions = Sudoku.positions.shuffled()
