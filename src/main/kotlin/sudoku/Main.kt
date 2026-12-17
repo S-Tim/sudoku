@@ -1,20 +1,23 @@
 package sudoku
 
-fun main() {
-    val cluesLeft = mutableListOf<Int>()
-    repeat(100) {
-        val random = Sudoku()
-        val solution = Solver.solve(random).first()
+fun generateMinimalSudoku(): Sudoku {
+    val board = Solver.solutions(Sudoku()).first()
+    val randomPositions = Sudoku.positions.shuffled()
 
-        val cellOrder =
-            (0 until 9).flatMap { row -> (0 until 9).map { col -> row to col } }.shuffled()
-
-        cellOrder.forEach { position ->
-            val temp = solution[position]
-            solution.unset(position)
-            if (Solver.solve(solution).take(2).count() != 1) solution[position] = temp
-        }
-        cluesLeft.add(solution.getCells().flatMap { it.toList() }.count { it != 0 })
+    randomPositions.forEach { position ->
+        val temp = board[position]
+        board.unset(position)
+        if (!Solver.hasUniqueSolution(board)) board[position] = temp
     }
+
+    return board
+}
+
+fun main() {
+    println("Random minimal Sudoku with unique solution:")
+    println(generateMinimalSudoku())
+    println()
+
+    val cluesLeft = List(50) { generateMinimalSudoku().board.flatten().count { it != 0 } }
     println("Average clues left for ${cluesLeft.size} sudokus: ${cluesLeft.sum().toDouble() / cluesLeft.size}")
 }

@@ -2,6 +2,7 @@ package sudoku
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 internal val SOLVED = """
@@ -20,10 +21,22 @@ class SolverTest {
     @Test
     fun `a completed board yields one independent solution`() {
         val board = Sudoku(SOLVED)
-        val solution = Solver.solve(board).single()
-        assertEquals(board.getCells(), solution.getCells())
-        solution.unset(0 to 0)
-        assertEquals(5, board[0 to 0])
+        val solution = Solver.solutions(board).single()
+        assertEquals(board.board, solution.board)
+        solution.unset(Position(0, 0))
+        assertEquals(5, board[Position(0, 0)])
+    }
+
+    @Test
+    fun `solutions use the board at call time and conflicting clues yield none`() {
+        val board = Sudoku(SOLVED)
+        val solutions = Solver.solutions(board)
+        board[Position(0, 0)] = 3
+
+        assertEquals(SOLVED, solutions.single().toString(compact = true))
+        assertTrue(Solver.solutions(board).none())
+        board.unset(Position(8, 8))
+        assertTrue(Solver.solutions(board).none())
     }
 
     @Test
@@ -39,10 +52,11 @@ class SolverTest {
             000419005
             000080079
         """.trimIndent())
-        val clues = puzzle.getCells()
+        val clues = puzzle.board
 
-        assertEquals(Sudoku(SOLVED).getCells(), Solver.solve(puzzle).single().getCells())
-        assertEquals(clues, puzzle.getCells())
+        assertEquals(Sudoku(SOLVED).board, Solver.solutions(puzzle).single().board)
+        assertTrue(Solver.hasUniqueSolution(puzzle))
+        assertEquals(clues, puzzle.board)
     }
 
     @Test
@@ -50,26 +64,28 @@ class SolverTest {
         // Removing the 6 and 7 from these two rows allows either pair ordering.
         val puzzle = Sudoku(SOLVED)
         for (row in listOf(0, 3)) {
-            puzzle.unset(row to 3)
-            puzzle.unset(row to 4)
+            puzzle.unset(Position(row, 3))
+            puzzle.unset(Position(row, 4))
         }
         val alternative = Sudoku(SOLVED)
-        alternative[0 to 3] = 7
-        alternative[0 to 4] = 6
-        alternative[3 to 3] = 6
-        alternative[3 to 4] = 7
+        alternative[Position(0, 3)] = 7
+        alternative[Position(0, 4)] = 6
+        alternative[Position(3, 3)] = 6
+        alternative[Position(3, 4)] = 7
 
-        val solutions = Solver.solve(puzzle).map { it.getCells() }.toList()
+        val solutions = Solver.solutions(puzzle).map { it.board }.toList()
+        assertFalse(Solver.hasUniqueSolution(puzzle))
         assertEquals(2, solutions.size)
-        assertEquals(setOf(Sudoku(SOLVED).getCells(), alternative.getCells()), solutions.toSet())
+        assertEquals(setOf(Sudoku(SOLVED).board, alternative.board), solutions.toSet())
     }
 
     @Test
     fun `a valid puzzle with a blocked cell yields no solutions`() {
         val puzzle = Sudoku()
-        for (col in 1..8) puzzle[0 to col] = col
-        puzzle[3 to 0] = 9
+        for (col in 1..8) puzzle[Position(0, col)] = col
+        puzzle[Position(3, 0)] = 9
         assertTrue(puzzle.isValid())
-        assertTrue(Solver.solve(puzzle).none())
+        assertTrue(Solver.solutions(puzzle).none())
+        assertFalse(Solver.hasUniqueSolution(puzzle))
     }
 }

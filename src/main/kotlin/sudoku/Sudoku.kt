@@ -1,22 +1,22 @@
 package sudoku
 
-class Sudoku(cells: List<MutableList<Int>>) {
-    private val cells = cells
+class Sudoku(cells: List<List<Int>>) {
+    companion object {
+        val positions: List<Position> = List(81) { Position(it / 9, it % 9) }
+    }
+
+    init {
+        require(cells.size == 9 && cells.all { it.size == 9 }) { "Expected a 9 by 9 board" }
+        require(cells.all { row -> row.all { it in 0..9 } }) { "Cell values must be in 0..9" }
+    }
+
+    private val cells = cells.map { it.toMutableList() }
+
+    val board: List<List<Int>>
+        get() = cells.map { it.toList() }
 
     constructor(board: String) : this(SudokuParser.parse(board))
     constructor() : this(List(9) { MutableList(9) { 0 } })
-
-    operator fun get(position: Pair<Int, Int>): Int {
-        return cells[position.first][position.second]
-    }
-
-    operator fun set(position: Pair<Int, Int>, value: Int) {
-        cells[position.first][position.second] = value
-    }
-
-    fun unset(position: Pair<Int, Int>) {
-        this[position] = 0
-    }
 
     fun isValid(): Boolean {
         fun validGroup(values: Iterable<Int>): Boolean {
@@ -27,7 +27,7 @@ class Sudoku(cells: List<MutableList<Int>>) {
         return cells.all(::validGroup) &&
                 cells.indices.all { col -> validGroup(cells.map { it[col] }) } &&
                 (0 until 9 step 3).all { row ->
-                    (0 until 9 step 3).all { col -> validGroup(boxValues(row to col)) }
+                    (0 until 9 step 3).all { col -> validGroup(threeByThreeValues(Position(row, col))) }
                 }
     }
 
@@ -35,10 +35,10 @@ class Sudoku(cells: List<MutableList<Int>>) {
         return cells.all { row -> row.all { it != 0 } } && isValid()
     }
 
-    fun legalValues(position: Pair<Int, Int>): List<Int> {
-        val rowValues = cells[position.first].toSet()
-        val colValues = (0 until 9).map { cells[it][position.second] }.toSet()
-        val threeByThreeValues = boxValues(position)
+    fun legalValues(position: Position): List<Int> {
+        val rowValues = cells[position.row].toSet()
+        val colValues = (0 until 9).map { cells[it][position.col] }.toSet()
+        val threeByThreeValues = threeByThreeValues(position)
 
         return buildList {
             addAll(1..9)
@@ -48,13 +48,7 @@ class Sudoku(cells: List<MutableList<Int>>) {
         }
     }
 
-    fun copy(): Sudoku = Sudoku(cells.map { it.toMutableList() })
-
-    fun getCells(): List<List<Int>> {
-        return cells.map { it.toList() }
-    }
-
-    private fun boxValues(position: Pair<Int, Int>): List<Int> {
+    private fun threeByThreeValues(position: Position): List<Int> {
         val (row, col) = position
         val firstRow = row - row % 3
         val firstCol = col - col % 3
@@ -62,6 +56,21 @@ class Sudoku(cells: List<MutableList<Int>>) {
             (firstCol until firstCol + 3).map { c -> cells[r][c] }
         }
     }
+
+    operator fun get(position: Position): Int {
+        return cells[position.row][position.col]
+    }
+
+    operator fun set(position: Position, value: Int) {
+        require(value in 1..9) { "Cell value must be in 1..9. Use unset to clear a cell." }
+        cells[position.row][position.col] = value
+    }
+
+    fun unset(position: Position) {
+        cells[position.row][position.col] = 0
+    }
+
+    fun copy(): Sudoku = Sudoku(cells)
 
     override fun toString(): String = toString(compact = false)
 

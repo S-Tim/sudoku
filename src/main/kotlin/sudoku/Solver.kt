@@ -1,22 +1,30 @@
 package sudoku
 
 object Solver {
-    fun solve(sudoku: Sudoku): Sequence<Sudoku> = sequence {
-        if (sudoku.isFinished()) {
-            yield(sudoku.copy())
+    /** Lazily enumerates solutions for the board */
+    fun solutions(board: Sudoku): Sequence<Sudoku> {
+        val snapshot = board.copy()
+        return if (snapshot.isValid()) search(snapshot) else emptySequence()
+    }
+
+    fun hasUniqueSolution(board: Sudoku): Boolean = solutions(board).take(2).count() == 1
+
+    private fun search(board: Sudoku): Sequence<Sudoku> = sequence {
+        val next = Sudoku.positions.asSequence()
+            .filter { board[it] == 0 }
+            .map { it to board.legalValues(it) }
+            .minByOrNull { (_, candidates) -> candidates.size }
+
+        if (next == null) {
+            yield(board.copy())
             return@sequence
         }
 
-        val legalMovesByPosition =
-            (0 until 9).flatMap { row -> (0 until 9).map { col -> row to col } }.filter { sudoku[it] == 0 }
-                .associateWith { sudoku.legalValues(it) }
-
-        val nextPosition = legalMovesByPosition.minBy { it.value.size }.key
-
-        for (value in legalMovesByPosition[nextPosition]!!.shuffled()) {
-            val branch = sudoku.copy()
-            branch[nextPosition] = value
-            yieldAll(solve(branch))
+        val (position, candidates) = next
+        for (value in candidates.shuffled()) {
+            val branch = board.copy()
+            branch[position] = value
+            yieldAll(search(branch))
         }
     }
 }
