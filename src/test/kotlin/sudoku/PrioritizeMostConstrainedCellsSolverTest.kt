@@ -17,11 +17,11 @@ internal val SOLVED = """
     345286179
 """.trimIndent()
 
-class SolverTest {
+class PrioritizeMostConstrainedCellsSolverTest {
     @Test
     fun `a completed board yields one independent solution`() {
         val board = Sudoku(SOLVED)
-        val solution = Solver.solutions(board).single()
+        val solution = PrioritizeMostConstrainedCellsSolver.solutions(board).single()
         assertEquals(board.board, solution.board)
         solution.unset(Position(0, 0))
         assertEquals(5, board[Position(0, 0)])
@@ -30,13 +30,13 @@ class SolverTest {
     @Test
     fun `solutions use the board at call time and conflicting clues yield none`() {
         val board = Sudoku(SOLVED)
-        val solutions = Solver.solutions(board)
+        val solutions = PrioritizeMostConstrainedCellsSolver.solutions(board)
         board[Position(0, 0)] = 3
 
         assertEquals(SOLVED, solutions.single().toString(compact = true))
-        assertTrue(Solver.solutions(board).none())
+        assertTrue(PrioritizeMostConstrainedCellsSolver.solutions(board).none())
         board.unset(Position(8, 8))
-        assertTrue(Solver.solutions(board).none())
+        assertTrue(PrioritizeMostConstrainedCellsSolver.solutions(board).none())
     }
 
     @Test
@@ -54,8 +54,8 @@ class SolverTest {
         """.trimIndent())
         val clues = puzzle.board
 
-        assertEquals(Sudoku(SOLVED).board, Solver.solutions(puzzle).single().board)
-        assertTrue(Solver.hasUniqueSolution(puzzle))
+        assertEquals(Sudoku(SOLVED).board, PrioritizeMostConstrainedCellsSolver.solutions(puzzle).single().board)
+        assertTrue(PrioritizeMostConstrainedCellsSolver.hasUniqueSolution(puzzle))
         assertEquals(clues, puzzle.board)
     }
 
@@ -73,8 +73,8 @@ class SolverTest {
         alternative[Position(3, 3)] = 6
         alternative[Position(3, 4)] = 7
 
-        val solutions = Solver.solutions(puzzle).map { it.board }.toList()
-        assertFalse(Solver.hasUniqueSolution(puzzle))
+        val solutions = PrioritizeMostConstrainedCellsSolver.solutions(puzzle).map { it.board }.toList()
+        assertFalse(PrioritizeMostConstrainedCellsSolver.hasUniqueSolution(puzzle))
         assertEquals(2, solutions.size)
         assertEquals(setOf(Sudoku(SOLVED).board, alternative.board), solutions.toSet())
     }
@@ -85,7 +85,7 @@ class SolverTest {
         for (col in 1..8) puzzle[Position(0, col)] = col
         puzzle[Position(3, 0)] = 9
         assertTrue(puzzle.isValid())
-        assertTrue(Solver.solutions(puzzle).none())
-        assertFalse(Solver.hasUniqueSolution(puzzle))
+        assertTrue(PrioritizeMostConstrainedCellsSolver.solutions(puzzle).none())
+        assertFalse(PrioritizeMostConstrainedCellsSolver.hasUniqueSolution(puzzle))
     }
 }

@@ -1,13 +1,13 @@
 package sudoku
 
-fun generateMinimalSudoku(): Sudoku {
-    val board = Solver.solutions(Sudoku()).first()
+fun generateMinimalSudoku(solver: Solver = PrioritizeMostConstrainedCellsSolver): Sudoku {
+    val board = solver.solutions(Sudoku()).first()
     val randomPositions = Sudoku.positions.shuffled()
 
     randomPositions.forEach { position ->
         val temp = board[position]
         board.unset(position)
-        if (!Solver.hasUniqueSolution(board)) board[position] = temp
+        if (!solver.hasUniqueSolution(board)) board[position] = temp
     }
 
     return board
