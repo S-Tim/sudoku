@@ -1,4 +1,5 @@
 plugins {
+    application
     kotlin("jvm") version "2.4.21"
 }
 
@@ -9,12 +10,26 @@ repositories {
     mavenCentral()
 }
 
+application {
+    mainClass.set("sudoku.cli.SudokuCliKt")
+}
+
 dependencies {
+    implementation("com.googlecode.lanterna:lanterna:3.1.3")
     testImplementation(kotlin("test"))
 }
 
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
 kotlin {
-    jvmToolchain(26)
+    jvmToolchain(17)
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8)
+        freeCompilerArgs.add("-Xjdk-release=8")
+    }
 }
 
 tasks.test {
