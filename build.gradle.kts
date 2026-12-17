@@ -20,3 +20,9 @@ kotlin {
 tasks.test {
     useJUnitPlatform()
 }
+tasks.register<JavaExec>("benchmark") {
+    group = "verification"
+    description = "Measure solving and minimal puzzle generation"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("sudoku.BenchmarkKt")
+}
