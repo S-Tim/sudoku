@@ -20,14 +20,20 @@ fun main() {
 
 internal enum class Panel { BOARD, HELP, CONFIRM_NEW }
 
+internal enum class HighlightMode {
+    ALL_PEERS, ROW_AND_COLUMN, OFF;
+
+    fun next(): HighlightMode = entries[(ordinal + 1) % entries.size]
+}
+
 private fun play(screen: Screen) {
     var game = Game()
     var panel = Panel.BOARD
-    var highlightPeers = true
+    var highlightMode = HighlightMode.ALL_PEERS
     var redraw = true
     while (true) {
         if (screen.doResizeIfNecessary() != null || redraw) {
-            draw(screen, game, panel, highlightPeers)
+            draw(screen, game, panel, highlightMode)
             redraw = false
         }
         val key = screen.pollInput()
@@ -56,7 +62,7 @@ private fun play(screen: Screen) {
                 KeyType.Character -> when (char) {
                     in '1'..'9' -> game.enter(char!!.digitToInt())
                     'c' -> game.checkSolvability()
-                    'h' -> highlightPeers = !highlightPeers
+                    'h' -> highlightMode = highlightMode.next()
                     'f' -> game.fillRandom()
                     '?' -> panel = Panel.HELP
                     'n' -> if (game.hasEntries && !game.solved) panel = Panel.CONFIRM_NEW else game = Game()

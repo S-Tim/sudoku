@@ -8,7 +8,7 @@ import sudoku.model.Sudoku
 
 private val peerBackground = TextColor.RGB(44, 58, 76)
 
-internal fun draw(screen: Screen, game: Game, panel: Panel, highlightPeers: Boolean) {
+internal fun draw(screen: Screen, game: Game, panel: Panel, highlightMode: HighlightMode) {
     val size = screen.terminalSize
     val pen = screen.newTextGraphics()
     pen.fill(' ')
@@ -25,7 +25,7 @@ internal fun draw(screen: Screen, game: Game, panel: Panel, highlightPeers: Bool
     if (panel == Panel.HELP) {
         val help = listOf("Arrow keys   Move selection", "1-9          Enter a digit",
             "Backspace    Clear entry", "C            Check solvability", "F            Fill a random empty cell",
-            "H            Toggle peer highlights", "N            New puzzle", "Q            Quit")
+            "H            Cycle highlight modes", "N            New puzzle", "Q            Quit")
         val top = (size.rows - 11) / 2
         help.forEachIndexed { index, text -> pen.putString((size.columns - 36) / 2, top + index, text) }
         line(top + 10, "Press any key to return")
@@ -35,6 +35,7 @@ internal fun draw(screen: Screen, game: Game, panel: Panel, highlightPeers: Bool
 
     val top = (size.rows - 20) / 2 + 2
     val left = (size.columns - 31) / 2
+    val highlightLines = highlightMode != HighlightMode.OFF
     for (band in 0..3) {
         val border = when (band) {
             0 -> "┌─────────┬─────────┬─────────┐"
@@ -43,7 +44,7 @@ internal fun draw(screen: Screen, game: Game, panel: Panel, highlightPeers: Bool
         }
         val y = top + band * 4
         line(y, border)
-        if (highlightPeers && band in 1..2) {
+        if (highlightLines && band in 1..2) {
             val selectedCol = game.selected.col
             val x = left + 1 + selectedCol * 3 + selectedCol / 3
             pen.backgroundColor = peerBackground
@@ -59,8 +60,9 @@ internal fun draw(screen: Screen, game: Game, panel: Panel, highlightPeers: Bool
         val selected = cell == game.selected
         val background = when {
             selected -> ANSI.WHITE_BRIGHT
-            !highlightPeers -> ANSI.DEFAULT
-            cell.row == game.selected.row || cell.col == game.selected.col || cell.sameBox(game.selected) -> peerBackground
+            !highlightLines -> ANSI.DEFAULT
+            cell.row == game.selected.row || cell.col == game.selected.col -> peerBackground
+            highlightMode == HighlightMode.ALL_PEERS && cell.sameBox(game.selected) -> peerBackground
             else -> ANSI.DEFAULT
         }
         pen.backgroundColor = background
@@ -79,7 +81,7 @@ internal fun draw(screen: Screen, game: Game, panel: Panel, highlightPeers: Bool
         pen.backgroundColor = ANSI.DEFAULT
         pen.foregroundColor = ANSI.DEFAULT
         if (cell.col % 3 == 0) {
-            if (highlightPeers && cell.col > 0 && cell.row == game.selected.row) pen.backgroundColor = peerBackground
+            if (highlightLines && cell.col > 0 && cell.row == game.selected.row) pen.backgroundColor = peerBackground
             pen.setCharacter(col - 1, row, '│')
             pen.backgroundColor = ANSI.DEFAULT
         }

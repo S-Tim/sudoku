@@ -37,7 +37,7 @@ Dots mark empty cells. Bold digits are fixed clues.
 | Backspace or Delete | Clear your entry. |
 | `c` | Check whether any solution fits all current entries. |
 | `f` | Fill a random empty cell from the original solution and select it. |
-| `h` | Toggle highlighting for the selected row, column, and box. |
+| `h` | Cycle highlights from row, column, and box (default) to row and column only, then off. |
 | `n` | Start a new puzzle. If you have unfinished entries, press `y` to discard them or `n` to keep playing. |
 | `?` | Show keyboard shortcuts. |
 | `q` | Quit and restore the previous terminal screen. |

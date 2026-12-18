@@ -10,20 +10,23 @@ import kotlin.test.assertTrue
 
 class BoardViewTest {
     @Test
-    fun togglingHighlightsChangesOnlyThePeers() {
+    fun cyclingHighlightsDropsTheBoxThenTheLinesAndRestoresBoth() {
         val terminal = DefaultVirtualTerminal(TerminalSize(40, 20))
         val game = Game()
         game.move(-8, -8)
         TerminalScreen(terminal).use { screen ->
             screen.startScreen()
-            for (enabled in listOf(true, false, true)) {
-                draw(screen, game, Panel.BOARD, highlightPeers = enabled)
+            var mode = HighlightMode.ALL_PEERS
+            for (expected in listOf(HighlightMode.ALL_PEERS, HighlightMode.ROW_AND_COLUMN,
+                HighlightMode.OFF, HighlightMode.ALL_PEERS)) {
+                assertEquals(expected, mode)
+                draw(screen, game, Panel.BOARD, mode)
                 fun background(row: Int, col: Int) =
                     screen.getFrontCharacter(6 + col * 3 + col / 3, 3 + row + row / 3).backgroundColor
                 val peer = background(0, 4)
-                assertEquals(enabled, peer != ANSI.DEFAULT)
+                assertEquals(expected != HighlightMode.OFF, peer != ANSI.DEFAULT)
                 assertEquals(peer, background(4, 0))
-                assertEquals(peer, background(1, 1))
+                assertEquals(if (expected == HighlightMode.ALL_PEERS) peer else ANSI.DEFAULT, background(1, 1))
                 for (x in listOf(14, 24)) {
                     val separator = screen.getFrontCharacter(x, 3)
                     assertEquals("│", separator.characterString)
@@ -40,6 +43,7 @@ class BoardViewTest {
                 }
                 assertEquals(ANSI.DEFAULT, background(4, 4))
                 assertEquals(ANSI.WHITE_BRIGHT, background(0, 0))
+                mode = mode.next()
             }
         }
     }
@@ -53,7 +57,7 @@ class BoardViewTest {
             for ((width, height) in listOf(80 to 24, 151 to 53, 65 to 100, 35 to 16, 40 to 20)) {
                 terminal.terminalSize = TerminalSize(width, height)
                 screen.doResizeIfNecessary()
-                draw(screen, game, Panel.BOARD, highlightPeers = true)
+                draw(screen, game, Panel.BOARD, HighlightMode.ALL_PEERS)
                 fun line(y: Int) = (0 until width).joinToString("") { x ->
                     screen.getFrontCharacter(x, y).characterString
                 }
