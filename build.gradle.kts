@@ -4,7 +4,6 @@ plugins {
 }
 
 group = "io.github.s-tim"
-version = "1.0-SNAPSHOT"
 
 repositories {
     mavenCentral()
