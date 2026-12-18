@@ -56,15 +56,12 @@ jobs:
         run: |
           ./gradlew clean build
           test -s "build/distributions/sudoku-$VERSION.zip"
-          test -s "build/distributions/sudoku-$VERSION.tar"
 
-      - name: Save tested distributions for publishing
+      - name: Save tested ZIP for publishing
         uses: actions/upload-artifact@v7
         with:
           name: distributions
-          path: |
-            build/distributions/sudoku-${{ env.VERSION }}.zip
-            build/distributions/sudoku-${{ env.VERSION }}.tar
+          path: build/distributions/sudoku-${{ env.VERSION }}.zip
           if-no-files-found: error
           overwrite: true
 
@@ -78,30 +75,27 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download tested distributions
+      - name: Download tested ZIP
         uses: actions/download-artifact@v8
         with:
           name: distributions
           path: build/distributions
 
-      - name: Publish distributions on GitHub Releases
+      - name: Publish ZIP on GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           tag="v$VERSION"
-          assets=(
-            "build/distributions/sudoku-$VERSION.zip"
-            "build/distributions/sudoku-$VERSION.tar"
-          )
+          asset="build/distributions/sudoku-$VERSION.zip"
           if draft=$(gh release view "$tag" --json isDraft --jq '.isDraft'); then
             if [[ "$draft" == true ]]; then
-              gh release upload "$tag" "${assets[@]}" --clobber
+              gh release upload "$tag" "$asset" --clobber
               gh release edit "$tag" --draft=false
             else
               echo "$tag is already published"
             fi
           else
-            gh release create "$tag" "${assets[@]}" --verify-tag \
+            gh release create "$tag" "$asset" --verify-tag \
               --title "Sudoku $VERSION" --generate-notes
           fi
