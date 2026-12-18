@@ -1,5 +1,7 @@
 # Sudoku
 
+[![CI](https://github.com/S-Tim/sudoku/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/S-Tim/sudoku/actions/workflows/ci.yml)
+
 Play Sudoku in a full-screen terminal or use the Kotlin generator and solver in
 your own code. Each new game starts with a random 9×9 puzzle that has exactly
 one solution. Press `c` at any point to check whether you can still finish
