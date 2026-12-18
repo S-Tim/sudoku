@@ -12,6 +12,7 @@ repositories {
 
 application {
     mainClass.set("sudoku.cli.SudokuCliKt")
+    applicationDistribution.from("LICENSE", "COPYING", "COPYING.LESSER")
 }
 
 dependencies {

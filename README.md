@@ -90,3 +90,12 @@ to check whether exactly one completion exists.
 The benchmark reports median and slowest times for finding the first solution
 to the [sample puzzles](src/main/resources/sudoku/benchmark-puzzles.txt) and
 for generating new minimal puzzles.
+
+## License
+
+Sudoku, including the terminal game, generator, and solver, is licensed under
+the [GNU Lesser General Public License v3 or later](LICENSE) (`LGPL-3.0-or-later`).
+The full terms are in [COPYING.LESSER](COPYING.LESSER) and [COPYING](COPYING).
+
+The terminal UI uses [Lanterna](https://github.com/mabe02/lanterna), also
+licensed under the LGPL v3 or later.
